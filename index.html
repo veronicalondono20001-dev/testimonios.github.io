@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Testimonios - Hablar Salva</title>
+    <!-- Carga de Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Fuente Sans-serif para máxima legibilidad */
+        body {
+            font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+            background-color: #0A0A0A; /* Negro más intenso */
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* 1. EFECTO GLASSMORFISMO BASE */
+        .glass-effect {
+            /* Color de fondo basado en el negro intenso con transparencia */
+            background-color: rgba(10, 10, 10, 0.7); 
+            /* Desenfoque que crea el efecto cristal */
+            backdrop-filter: blur(12px); 
+            /* Borde sutil para simular el reflejo de la luz */
+            border: 1px solid rgba(255, 255, 255, 0.2); /* Borde blanco con más opacidad */
+        }
+        
+        /* 2. ELEMENTO DE FONDO PARA PROFUNDIDAD (PSEUDO-3D) */
+        .background-blob {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            width: 50vw; /* Ligeramente más grande */
+            height: 50vw; /* Ligeramente más grande */
+            /* Degradado radial blanco para simular la fuente de luz reflejada */
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0)); 
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            filter: blur(180px); /* Desenfoque más intenso */
+            z-index: -1;
+            animation: moveBlob 15s infinite alternate;
+        }
+
+        @keyframes moveBlob {
+            0% { transform: translate(-50%, -50%) scale(1); }
+            100% { transform: translate(-45%, -55%) scale(1.1); }
+        }
+
+        /* Estilo base de la tarjeta */
+        .testimonial-card {
+            border-left: 5px solid #ffffff; /* Borde BLANCO para acento de la tarjeta */
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            height: 100%; /* Asegura que la tarjeta llene el contenedor */
+        }
+        .testimonial-card:hover {
+            transform: translateY(-4px); /* Sutil elevación al pasar el ratón */
+            box-shadow: 0 15px 30px -5px rgba(255, 255, 255, 0.1); /* Sombra más sutil y brillante en hover */
+        }
+        
+        /* Estilo para resaltar los diálogos (solo con tonos de gris y blanco) */
+        .dialogue-text {
+            display: block;
+            margin-top: 1rem;
+            margin-bottom: 1rem;
+            padding-left: 1.25rem;
+            border-left: 3px solid #cccccc; /* Borde GRIS CLARO para el diálogo (antes era morado) */
+            font-style: italic;
+            color: #d4d4d8; /* Gris claro para el texto del diálogo */
+        }
+        /* Clase para el texto principal para mejorar el espaciado y tamaño */
+        .testimony-body {
+            font-size: 1.125rem; /* text-lg */
+            line-height: 1.75rem; /* leading-relaxed */
+            /* VUELVE EL SCROLL VERTICAL */
+            overflow-y: auto; 
+            padding-right: 0.5rem; /* Espaciado para el scrollbar */
+        }
+        
+        /* Contenedor principal para aplicar el formato 16:9 de forma responsiva */
+        #testimonial-container {
+            width: 100%;
+            /* Utilizamos aspecto 16:9, ajustando la altura máxima a la de un móvil vertical */
+            max-height: 70vh; 
+            min-height: 400px;
+        }
+
+        /* Enfoque en la tarjeta de input para que ocupe todo el espacio vertical disponible */
+        .input-form-card {
+            min-height: 400px; /* Asegura que el formulario tenga un tamaño mínimo */
+        }
+        
+        /* Ajuste para el botón activo en navegación */
+        .nav-tab.active {
+            background-color: rgba(255, 255, 255, 0.9) !important;
+            color: #111827 !important;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-10 min-h-screen">
+    <!-- Elemento para la profundidad de campo -->
+    <div class="background-blob"></div>
+
+    <div class="max-w-4xl mx-auto space-y-8 relative z-10">
+        <!-- Encabezado con efecto glass -->
+        <header class="text-center p-6 rounded-xl glass-effect shadow-xl border-gray-700">
+            <h1 class="text-4xl md:text-5xl font-extrabold text-white tracking-tight">
+                Hablar Salva: Historias que Inspiran
+            </h1>
+            <p class="text-gray-300 mt-3 text-xl font-medium">
+                Testimonios reales. Recuerda, no estás solo(a).
+            </p>
+        </header>
+
+        <!-- Navegación por nombres (Tabs) con efecto glass -->
+        <nav class="flex justify-center p-2 rounded-xl glass-effect shadow-lg overflow-x-auto" id="nav-tabs">
+            <!-- Los botones se inyectan aquí mediante JavaScript -->
+        </nav>
+        
+        <!-- Área del Testimonio Único (con min-height para mantener el layout) -->
+        <div id="testimonial-container" class="flex items-center justify-center aspect-video">
+            <!-- El testimonio activo o el formulario de entrada se renderiza aquí -->
+        </div>
+
+        <!-- Flechas de Navegación con mejor estilo -->
+        <div class="flex justify-between items-center pt-4">
+            <button onclick="changeTestimonial(-1)" id="prevBtn" class="glass-effect text-white font-bold py-3 px-6 rounded-full shadow-lg hover:bg-white/10 transition duration-300 disabled:opacity-50 disabled:cursor-not-allowed flex items-center border-gray-700">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                Anterior
+            </button>
+            <button onclick="changeTestimonial(1)" id="nextBtn" class="glass-effect text-white font-bold py-3 px-6 rounded-full shadow-lg hover:bg-white/10 transition duration-300 disabled:opacity-50 disabled:cursor-not-allowed flex items-center border-gray-700">
+                Siguiente
+                <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+            </button>
+        </div>
+
+        <!-- Mensaje de Cierre con efecto glass -->
+        <footer class="text-center p-6 rounded-xl glass-effect shadow-lg text-white border-gray-700">
+            <h3 class="text-2xl font-bold mb-2">¡Tu voz importa!</h3>
+            <p class="text-lg text-gray-300">Si te identificas con estas historias, recuerda que buscar ayuda es el acto más valiente que puedes hacer.</p>
+        </footer>
+
+    </div>
+
+    <script>
+        // Array de objetos con los datos de los testimonios para facilitar la navegación
+        const testimonials = [
+            // Testimonio 1: Juanes (CONTENIDO COMPLETO RE-INCORPORADO)
+            {
+                name: "Juanes",
+                type: "testimonial",
+                title: "22 años, Bello",
+                content: `Yo antes era de esos que nunca decía nada. Me daba pena, pues, miedo más bien… miedo a que la gente dijera que yo era un “llorón”, que estaba exagerando, que nada que ver. Y lo que yo tenía en la cabeza era muy bravo. Me sentía solo hasta en mi propia casa, como si a nadie le importara si yo estaba o no estaba.
+
+Había días donde yo me iba pa' la cancha de la unidad y me quedaba ahí mirando pa’ ningún lado, pensando que nada tenía sentido. Todo el mundo parchado, riéndose, y yo por dentro vuelto nada. Una vez pensé “¿y si simplemente dejo de molestar a la gente y ya?”, pero ni eso era capaz de contar. Me tragaba todo.`,
+                dialogue: `Un día, una amiga del barrio, la Natalia, me pilló raro y me dijo:
+—“Parce, usted no está bien. ¿Por qué no habla?”`,
+                after_dialogue: `Yo ahí mismo me quebré. Nunca nadie me había dicho eso tan de frente pero con cariño. Ese día le conté todo, todito, lo que me daba pena decir.
+
+Ella me acompañó a pedir cita con una psicóloga de la U. Parce… eso me salvó. De verdad. Me ayudó a ver que no era que yo fuera un problema o un estorbo, sino que estaba muy cargado. Y que esas ganas de desaparecer no eran la solución.`,
+                conclusion: `Hoy sigo viviendo días duros, no voy a mentir. Pero ya no me los trago solo. Y si algo aprendí es que hablar no es ser débil. Hablar fue lo que me mantuvo aquí.`
+            },
+            // Testimonio 2: Karen (CONTENIDO COMPLETO RE-INCORPORADO)
+            {
+                name: "Karen",
+                type: "testimonial",
+                title: "27 años, Itagüí",
+                content: `Yo siempre he sido la fuerte de la familia. La que “todo lo resuelve”, la que “no se deja caer”. Y parce… por dentro yo estaba rota. En las noches me daban unas ganas de llorar tan fuertes que me tocaba morder la almohada pa’ no hacer ruido. Me daba miedo decir cómo me sentía porque la gente todo lo critica: que “estás exagerando”, que “salí a bailar y ya”.
+
+Había días donde, de camino al trabajo, pensaba que si un carro no frenaba, pues… tal vez era mejor. No porque quisiera morirme como tal, sino porque no veía salida. Eso no lo sabe nadie, yo lo guardaba como si fuera pecado.`,
+                dialogue: `Hasta que un día mi primo, el que siempre es como mi llave, me vio con los ojos rojos. Me dijo:
+—“Mija, qué nota que no me mienta. Cuente qué tiene, pues.”`,
+                after_dialogue: `Y yo exploté. Le dije que me sentía sola, inútil, cansada… como si todo me quedara demasiado grande.
+
+Él me acompañó al centro de escucha de la alcaldía, y parce… eso me abrió la cabeza. Me hicieron sentir que no estaba loca, ni exagerada, ni “débil”. Que lo que sentía tenía nombre y tenía solución. Que yo valía mucho más de lo que mi mente me decía.`,
+                conclusion: `Hoy miro pa’ atrás y digo: menos mal hablé. Menos mal alguien me escuchó. Si estás sintiendo lo mismo, de verdad… no te lo guardés. Es una carga demasiado pesada pa’ uno solo.`
+            },
+            // Testimonio 3: David (CONTENIDO COMPLETO RE-INCORPORADO)
+            {
+                name: "David",
+                type: "testimonial",
+                title: "18 años, Manrique",
+                content: `Yo crecí en un barrio donde hablar de sentimientos es como prohibido. Aquí todo el mundo es “fuerte”, todo el mundo “aguanta”, nadie llora. Y yo tenía unas ideas muy oscuras en la cabeza desde pelado. Me sentía como sobrando, como si mi vida fuera un error.
+
+A veces me encerraba en el cuarto, ponía música pa’ tapar mis pensamientos, pero igual me daban esos momentos donde solo quería que todo se apagara. Una noche pensé que ya estaba cansado de sufrir, que de pronto la gente ni cuenta se daba si yo no estaba. Eso me dio más miedo todavía porque no tenía con quién hablar.`,
+                dialogue: `Un profe del colegio me salvó sin saberlo. Me dijo después de clase:
+—“Vos últimamente estás muy callado, decime si necesitás hablar.”`,
+                after_dialogue: `Yo le dije que no, que todo bien… pero él insistió. Me dijo que no tenía que ser fuerte pa’ todo, que pedir ayuda era una verraquera.
+
+Le conté lo que me pasaba, sin detalles, solo cómo me sentía. Y parce… ese man me acompañó a donde la psicóloga del colegio. Ella me explicó cosas que yo nunca había entendido: que no soy un problema, que mi vida vale, que mis pensamientos no me definen.`,
+                conclusion: `Hoy puedo decir que sigo aquí porque alguien me escuchó. Porque alguien se tomó el tiempo. Y si vos estás sintiendo ese nudo en la garganta, bacano hablar. Aunque sea con una persona. Una. Eso puede cambiar toda la historia.`
+            },
+            // Testimonio 4: Formulario de Entrada
+            {
+                name: "Comparte tu historia",
+                type: "input_form" // Bandera especial para el formulario
+            }
+        ];
+
+        let currentIndex = 0;
+
+        /**
+         * Renderiza el contenido del testimonio activo o el formulario de entrada.
+         * @param {number} index Índice del testimonio a mostrar.
+         */
+        function renderTestimonial(index) {
+            const t = testimonials[index];
+            let html = '';
+
+            if (t.type === "input_form") {
+                // Renderizar el formulario de entrada (DEMO, etiquetas limpias) con efecto glass
+                html = `
+                    <div class="p-8 rounded-xl glass-effect shadow-2xl w-full testimonial-card input-form-card flex flex-col h-full border-gray-600">
+                        <h2 class="text-3xl font-bold text-white mb-6 text-center border-b pb-3 border-gray-600">
+                            ${t.name}
+                        </h2>
+                        <p class="text-gray-300 mb-6 text-center text-lg">Tu voz es importante. Esta es una herramienta de demostración.</p>
+                        
+                        <!-- Área de escritura (Textarea) -->
+                        <textarea class="w-full flex-grow p-4 mb-4 bg-gray-900/50 text-gray-100 rounded-lg border border-gray-600 focus:ring-2 focus:ring-purple-400 focus:border-purple-400 resize-none placeholder-gray-400" placeholder="Escribe tu testimonio aquí (máximo 500 palabras)..."></textarea>
+                        
+                        <!-- Opciones de Multimedia -->
+                        <div class="flex flex-col sm:flex-row justify-between gap-4 mt-2">
+                            <div class="w-full sm:w-1/2 p-4 bg-gray-900/50 rounded-lg border border-gray-700 flex items-center justify-center text-gray-300 font-semibold cursor-pointer hover:bg-purple-900/50 transition">
+                                <span class="mr-2">
+                                    <!-- Icono de Audio (SVG - Blanco) -->
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7v-7h7z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.025 8.515C10.655 8.1 11.393 8 12 8c.606 0 1.345.1 1.975.515M11.975 8.515C11.345 8.1 10.607 8 10 8c-.606 0-1.345.1-1.975.515"></path></svg>
+                                </span>
+                                Agregar Audio
+                            </div>
+                            <div class="w-full sm:w-1/2 p-4 bg-gray-900/50 rounded-lg border border-gray-700 flex items-center justify-center text-gray-300 font-semibold cursor-pointer hover:bg-purple-900/50 transition">
+                                <span class="mr-2">
+                                    <!-- Icono de Foto (SVG - Blanco) -->
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L15 15m0 0l-1.554 1.554a2 2 0 01-2.828 0L9 11.832m9 4.168l-1.5-1.5m-5 4v1m0-12V3m0 16v1m4 0h-4m-4 0h4"></path></svg>
+                                </span>
+                                Subir Fotos
+                            </div>
+                        </div>
+                        
+                        <!-- Botón de Envío -->
+                        <button class="mt-6 w-full bg-purple-500 text-white font-bold py-3 rounded-lg shadow-md hover:bg-purple-600 transition duration-300">
+                            Enviar mi historia
+                        </button>
+                    </div>
+                `;
+            } else {
+                // Renderizar el testimonio regular con efecto glass
+                html = `
+                    <div class="p-8 rounded-xl testimonial-card glass-effect shadow-2xl w-full flex flex-col h-full">
+                        <h2 class="text-2xl font-bold text-white mb-4 pb-2 border-b border-gray-600">
+                            ${t.name}, ${t.title}
+                        </h2>
+                        <div class="testimony-body text-gray-200 flex-grow whitespace-pre-wrap">
+                            <p class="mb-5">${t.content}</p>
+
+                            <div class="dialogue-text">
+                                ${t.dialogue}
+                            </div>
+                            
+                            <p class="mb-5">${t.after_dialogue}</p>
+
+                            <p class="font-semibold text-white mt-8">${t.conclusion}</p>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            document.getElementById('testimonial-container').innerHTML = html;
+        }
+
+        /**
+         * Actualiza el estado de la barra de navegación y los botones de flecha.
+         * @param {number} index Índice del testimonio activo.
+         */
+        function updateNavigation(index) {
+            const tabs = document.querySelectorAll('.nav-tab');
+            tabs.forEach((tab, i) => {
+                // Remueve todas las clases activas
+                tab.classList.remove('active', 'bg-white', 'text-gray-900', 'shadow-md');
+                // Asegura las clases inactivas
+                tab.classList.add('bg-transparent', 'text-gray-300', 'hover:bg-white/10', 'shadow-none');
+
+                if (i === index) {
+                    // Estilo para el tab activo (alto contraste)
+                    tab.classList.add('active', 'bg-white', 'text-gray-900', 'shadow-md');
+                    tab.classList.remove('text-gray-300', 'hover:bg-white/10');
+                }
+            });
+
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            
+            // Los botones Anterior/Siguiente sólo se activan para los testimonios de lectura
+            const isTestimonial = testimonials[index].type === 'testimonial';
+
+            prevBtn.disabled = !isTestimonial || index === 0;
+            
+            // Calculamos el índice del formulario para saber dónde detener la navegación "Siguiente"
+            const inputFormIndex = testimonials.findIndex(t => t.type === 'input_form');
+
+            if (testimonials[index].type !== 'testimonial') {
+                 // Si estamos en el formulario, deshabilitamos la navegación con flechas
+                 prevBtn.disabled = true;
+                 nextBtn.disabled = true;
+            } else {
+                // Si estamos en un testimonio regular
+                prevBtn.disabled = index === 0;
+                // Siguiente se deshabilita si es el último testimonio antes del formulario
+                nextBtn.disabled = index === inputFormIndex - 1; 
+            }
+        }
+
+        /**
+         * Muestra un testimonio específico por su índice.
+         * @param {number} index Índice del testimonio a mostrar.
+         */
+        function showTestimonial(index) {
+            currentIndex = index;
+            renderTestimonial(currentIndex);
+            updateNavigation(currentIndex);
+        }
+
+        /**
+         * Cambia al testimonio anterior o siguiente.
+         * @param {number} direction -1 para anterior, 1 para siguiente.
+         */
+        function changeTestimonial(direction) {
+            let newIndex = currentIndex + direction;
+            const inputFormIndex = testimonials.findIndex(t => t.type === 'input_form');
+
+            // Navegación secuencial solo dentro de los testimonios (antes del formulario)
+            if (newIndex >= 0 && newIndex < inputFormIndex) {
+                showTestimonial(newIndex);
+            }
+        }
+
+        // Carga inicial de la aplicación
+        window.onload = function() {
+            // 1. Inyectar los botones de la barra de navegación dinámicamente
+            const navBar = document.getElementById('nav-tabs');
+            navBar.innerHTML = '';
+            testimonials.forEach((t, i) => {
+                const button = document.createElement('button');
+                button.id = `tab-${i}`;
+                button.onclick = () => showTestimonial(i);
+                // Clases base para los botones
+                button.className = 'nav-tab text-gray-300 hover:text-white font-semibold py-3 px-6 mx-1 rounded-lg transition duration-300 hover:bg-white/10 text-lg whitespace-nowrap';
+                button.textContent = t.name;
+                navBar.appendChild(button);
+            });
+            
+            // 2. Inicializar la vista con el primer testimonio
+            showTestimonial(currentIndex);
+        };
+    </script>
+</body>
+</html>
